@@ -110,7 +110,7 @@ textarea{min-height:64px}
 /* ===================== STATE ===================== */
 const VERSION='v2.2.0';
 /* ▼▼ ใส่ URL ของ GAS Web App (Deploy › Web app › Anyone) ▼▼ */
-const API_URL='';
+const API_URL='https://script.google.com/macros/s/AKfycbxQIe75tjipYZaBlhiNDlbyw1vDRsOZOQr0mEaBgwirNtNOHvSYzlVUbNP8fRYQL272/exec';
 let TOKEN='',W=null,D=null,DASH=null,CUR='dash',PREFILL=null;   // W=whoami, D=data (loadAll)
 try{TOKEN=localStorage.getItem('rk_train_token')||''}catch(e){}
 function setToken(t){TOKEN=t||'';try{t?localStorage.setItem('rk_train_token',t):localStorage.removeItem('rk_train_token')}catch(e){}}

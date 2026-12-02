@@ -247,7 +247,7 @@ function planActual(id){const l=D.entries.filter(e=>e.type==='need'&&e.kind==='p
 
 /* ===================== DASHBOARD (สาธารณะ) ===================== */
 let DTAB='need';
-function loadDash(){callServer('getDashboard',[]).then(d=>{DASH=d;if(CUR==='dash')render()}).catch(e=>toast(em(e)))}
+function loadDash(){callServer('getDashboard',[]).then(d=>{DASH=d;if(CUR==='dash')render()}).catch(e=>{toast(em(e));if(!DASH&&CUR==='dash')$('page').innerHTML='<div class="card"><div class="msg er">โหลดข้อมูลไม่สำเร็จ: '+esc(em(e))+'</div><button class="btn s" style="margin-top:10px" onclick="loadDash()">↻ ลองใหม่</button></div>'})}
 function pDash(){
   if(!DASH){$('page').innerHTML='<div class="card hint">กำลังโหลด…</div>';return}
   const nr=DASH.needRows,wr=DASH.wantRows;

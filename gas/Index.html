@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
+<style>
+:root{--b:#8b6fd0;--bd:#5f46a8;--g:#3fae7a;--bg:#f6f2fc;--wn:#d99a2b;--er:#d9485a;--bo:#d9d0ea;--mut:#5b6476;--side:248px}
+*{box-sizing:border-box}
+body{margin:0;font-family:Sarabun,sans-serif;background:var(--bg);color:#1e1b2e}
+button,input,select,textarea{font-family:Sarabun,sans-serif}
+.app{display:flex;min-height:100vh}
+aside{width:var(--side);background:#fff;border-right:1px solid var(--bo);position:fixed;inset:0 auto 0 0;display:flex;flex-direction:column;z-index:30;transition:transform .2s}
+.brand{padding:18px 16px;background:linear-gradient(135deg,#8b6fd0,#5fbf93);color:#fff}
+.brand b{display:block;font-size:17px}.brand small{opacity:.9;font-size:12.5px}
+.nav{flex:1;overflow:auto;padding:10px 8px}
+.nav .sec{font-size:11.5px;color:var(--mut);padding:12px 10px 4px;font-weight:600;letter-spacing:.3px}
+.nav button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:10px 12px;border-radius:8px;font-size:15px;color:#3a3550;cursor:pointer;text-align:left}
+.nav button:hover{background:#f1ecfa}
+.nav button.on{background:#ece6f7;color:var(--bd);font-weight:700}
+.nav button .lk{margin-left:auto;font-size:12px;opacity:.6}
+.foot{border-top:1px solid var(--bo);padding:12px 14px;font-size:12.5px;color:var(--mut)}
+.foot .ver{display:inline-block;background:#ece6f7;color:var(--bd);border-radius:99px;padding:1px 8px;font-weight:700;margin-top:4px}
+.main{margin-left:var(--side);flex:1;min-width:0}
+.top{display:flex;align-items:center;gap:10px;background:#fff;border-bottom:1px solid var(--bo);padding:10px 18px;position:sticky;top:0;z-index:20}
+.top h2{margin:0;font-size:18px;flex:1}
+.burger{display:none;border:0;background:none;font-size:24px;cursor:pointer;color:var(--bd)}
+.user{font-size:13.5px;color:var(--mut);text-align:right}
+.user b{color:#1e1b2e}
+.wrap{max-width:1100px;margin:0 auto;padding:18px}
+.card{background:#fff;border:1px solid var(--bo);border-radius:12px;padding:16px;margin-bottom:14px}
+.card h3{margin:0 0 10px;font-size:16.5px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:14px}
+.kpi{background:#fff;border:1px solid var(--bo);border-radius:12px;padding:14px;font-size:13.5px;color:var(--mut)}
+.kpi b{display:block;font-size:23px;color:var(--bd);margin-top:2px}
+.kpi.g b{color:#1f8a5b}.kpi.o b{color:#b7791f}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{background:#f1ecfa;text-align:left;padding:8px;font-weight:600;white-space:nowrap}
+td{padding:8px;border-top:1px solid #eee8f7;vertical-align:top}
+td.n,th.n{text-align:right;white-space:nowrap}
+tr.grp td{background:#faf8fe;font-weight:700;color:var(--bd)}
+.scroll{overflow-x:auto}
+.bar{background:#e8e1f5;border-radius:6px;height:10px;overflow:hidden;min-width:80px}
+.bar i{display:block;height:100%;background:var(--g)}.bar i.w{background:var(--wn)}.bar i.e{background:var(--er)}
+label{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}
+input,select,textarea{width:100%;padding:9px 10px;border:1px solid var(--bo);border-radius:8px;font-size:15px;background:#fff}
+textarea{min-height:64px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 14px}
+.btn{background:var(--b);color:#fff;border:0;border-radius:8px;padding:10px 18px;font-weight:600;font-size:15px;cursor:pointer}
+.btn:hover{background:var(--bd)}
+.btn.s{background:#fff;color:var(--b);border:1px solid var(--b);padding:5px 10px;font-size:13px}
+.btn.d{background:#fff;color:var(--er);border:1px solid var(--er);padding:4px 9px;font-size:13px}
+.btn.gh{background:#fff;color:var(--mut);border:1px solid var(--bo)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.msg{padding:10px 12px;border-radius:8px;margin-top:10px;font-size:14px}
+.msg.ok{background:#dff5e9;color:#1f6b46}.msg.er{background:#fde4e8;color:#9b2335}.msg.in{background:#eef2ff;color:#3730a3}
+.hint{font-size:13px;color:var(--mut)}
+.tag{display:inline-block;padding:1px 9px;border-radius:99px;font-size:12px;background:#e2e8f0;white-space:nowrap}
+.tag.want{background:#ece6f7;color:var(--bd)}.tag.plan{background:#dff5e9;color:#1f6b46}.tag.off{background:#fff1dc;color:#93590e}
+.tag.x{background:#fee2e2;color:#991b1b}
+.seg{display:inline-flex;border:1px solid var(--bo);border-radius:9px;overflow:hidden;background:#fff}
+.seg button{border:0;background:none;padding:8px 14px;font-size:14px;cursor:pointer;color:var(--mut)}
+.seg button.on{background:var(--b);color:#fff;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{background:#ece6f7;color:var(--bd);border-radius:99px;padding:3px 6px 3px 11px;font-size:13.5px;display:flex;align-items:center;gap:4px}
+.chip button{border:0;background:none;color:var(--bd);cursor:pointer;font-size:15px;line-height:1}
+.sum{display:flex;justify-content:space-between;align-items:center;background:#f6f2fc;border:1px dashed var(--b);border-radius:10px;padding:10px 14px;margin-top:12px;font-weight:700}
+.sum b{font-size:20px;color:var(--bd)}
+.hide{display:none!important}
+.planbox{background:#f3fbf7;border:1px solid #bfe6d2;border-radius:10px;padding:10px 12px;margin-top:10px;font-size:14px}
+.offbox{background:#fff8ec;border:1px solid #f2d39b;border-radius:10px;padding:10px 12px;margin-top:10px;font-size:14px}
+/* auth */
+.auth{position:fixed;inset:0;background:linear-gradient(135deg,#efe9fb,#e4f5ec);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.abox{background:#fff;border-radius:16px;box-shadow:0 10px 40px rgba(80,60,140,.15);width:100%;max-width:390px;padding:26px}
+.abox h3{margin:0 0 4px;font-size:20px}
+.steps{display:flex;gap:6px;margin:14px 0}
+.steps span{flex:1;height:4px;border-radius:9px;background:#e8e1f5}.steps span.on{background:var(--b)}
+.pin{display:flex;gap:8px;justify-content:center;margin:14px 0}
+.pin input{width:44px;height:52px;text-align:center;font-size:22px;font-weight:700;padding:0}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;border:1px solid var(--bo);background:#fff;border-radius:10px;padding:11px;font-size:15px;cursor:pointer;font-weight:600}
+.busy{position:fixed;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#8b6fd0,#5fbf93);z-index:80;animation:ld 1s linear infinite}@keyframes ld{0%{opacity:.4}50%{opacity:1}100%{opacity:.4}}
+.toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:#1e1b2e;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:70;box-shadow:0 6px 24px rgba(0,0,0,.2)}
+.overlay{display:none}
+@media(max-width:860px){
+  aside{transform:translateX(-100%)}aside.open{transform:none}
+  .overlay.open{display:block;position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:25}
+  .main{margin-left:0}.burger{display:block}
+  td,th{padding:6px 5px;font-size:13px}.wrap{padding:12px}
+}
+</style>
+</head>
+<body>
+<div class="busy hide" id="busy"></div>
+<div class="app">
+<aside id="side">
+  <div class="brand"><b id="brandT">ระบบงบอบรม</b><small>โรงพยาบาลร้องกวาง · Training Want + Training Needs</small></div>
+  <div class="nav" id="nav"></div>
+  <div class="foot"><div id="sess"></div><span class="ver">v2.2.0</span></div>
+</aside>
+<div class="overlay" id="ovl" onclick="menu(false)"></div>
+<div class="main">
+  <div class="top"><button class="burger" onclick="menu(true)">☰</button><h2 id="ttl"></h2><div class="user" id="usr"></div></div>
+  <div class="wrap" id="page"></div>
+</div>
+</div>
+<div class="auth hide" id="auth"><div class="abox" id="abox"></div></div>
+<script>
+/* ===================== STATE ===================== */
+const VERSION='v2.2.0';
+/* ▼▼ ใส่ URL ของ GAS Web App (Deploy › Web app › Anyone) ▼▼ */
+const API_URL='';
+let TOKEN='',W=null,D=null,DASH=null,CUR='dash',PREFILL=null;   // W=whoami, D=data (loadAll)
+try{TOKEN=localStorage.getItem('rk_train_token')||''}catch(e){}
+function setToken(t){TOKEN=t||'';try{t?localStorage.setItem('rk_train_token',t):localStorage.removeItem('rk_train_token')}catch(e){}}
+
+/* ===================== HELPERS ===================== */
+const $=id=>document.getElementById(id);
+const fmt=n=>Number(n||0).toLocaleString('th-TH');
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MON=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const be=d=>{const p=String(d||'').split('-');return p.length===3?(+p[2])+' '+MON[+p[1]-1]+' '+String(+p[0]+543).slice(2):d};
+const total=e=>e.type==='want'?e.amount:Object.values(e.cost).reduce((a,b)=>a+(+b||0),0);
+const active=e=>e.status==='ใช้งาน';
+const pct=(u,b)=>b?Math.round(u*1000/b)/10:0;
+const opt=(arr,v)=>arr.map(x=>'<option'+(x===v?' selected':'')+'>'+esc(x)+'</option>').join('');
+const isAdmin=()=>W&&W.state==='ok'&&W.role==='admin';
+const loggedIn=()=>W&&W.state==='ok';
+const q=s=>esc("'"+String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'")+"'");   // ใส่ค่าใน onclick
+function toast(t,ms=2600){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),ms)}
+function bar(p){const c=p>=100?'e':p>=80?'w':'';return '<div class="bar"><i class="'+c+'" style="width:'+Math.min(p,100)+'%"></i></div><span class="hint">'+p+'%</span>'}
+function modal(h){$('auth').classList.remove('hide');$('abox').innerHTML=h}
+function closeAuth(){$('auth').classList.add('hide')}
+function busy(on){$('busy').classList.toggle('hide',!on)}
+function msgEl(id,t,ok){const el=$(id);if(el)el.innerHTML='<div class="msg '+(ok?'ok':'er')+'">'+esc(t)+'</div>'}
+const em=e=>(e&&e.message||String(e)).replace(/^Error:\s*/,'');
+
+/* ===================== SERVER CALL =====================
+   เปิดจาก GitHub Pages → fetch JSON API ไปที่ GAS (ไม่ผูกบัญชี Google ในเบราว์เซอร์ — ใช้ได้แม้ login Google หลายบัญชี)
+   เปิดจาก URL ของ Apps Script โดยตรง → ใช้ google.script.run */
+const VIA_GAS=typeof google!=='undefined'&&!!(google.script&&google.script.run);
+function callServer(fn,args){
+  if(VIA_GAS)return new Promise((res,rej)=>google.script.run.withSuccessHandler(res).withFailureHandler(e=>rej(new Error(em(e))))[fn](...args));
+  if(!API_URL||API_URL.indexOf('script.google.com')<0)return Promise.reject(new Error('ยังไม่ได้ตั้งค่า API_URL ในไฟล์ index.html'));
+  return fetch(API_URL,{method:'POST',credentials:'omit',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args})})
+    .catch(()=>{throw new Error('เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่')})
+    .then(r=>{if(!r.ok)throw new Error('เซิร์ฟเวอร์ตอบกลับผิดพลาด ('+r.status+')');return r.text()})
+    .then(t=>{let j;try{j=JSON.parse(t)}catch(e){throw new Error('ระบบตอบกลับไม่ถูกต้อง — ตรวจสอบ API_URL และการ Deploy (Who has access: Anyone)')}
+      if(!j.ok)throw new Error(j.error||'เกิดข้อผิดพลาด');return j.result});
+}
+/* เรียก server: จัดการ AUTH_OTP / AUTH_PIN ให้อัตโนมัติ */
+function api(fn,args){
+  busy(true);
+  return callServer(fn,args).then(r=>{busy(false);if(r&&r.data){D=r.data;syncW()}return r},e=>{busy(false);const m=em(e);
+      if(m.indexOf('AUTH_OTP')===0){setToken('');W={state:'none'};D=null;render();authEmail(m.split(':')[1]);throw new Error('ต้องยืนยันตัวตนใหม่')}
+      if(m==='AUTH_PIN'){W=W||{};W.state='pin';authPin();throw new Error('กรุณาใส่ PIN')}
+      throw new Error(m)});
+}
+function syncW(){if(D&&W){W.name=D.me.name;W.role=D.me.role}}
+
+/* ===================== AUTH ===================== */
+let PENDING='',PIN_RESET=false;
+function shell(step,html,closable=true){
+  modal('<div class="steps">'+[1,2,3].map(i=>'<span class="'+(i<=step?'on':'')+'"></span>').join('')+'</div>'+html+
+   (closable?'<div style="text-align:center;margin-top:14px"><button class="btn gh" style="padding:6px 12px;font-size:13px" onclick="closeAuth();go(\'dash\')">กลับไปหน้าภาพรวม</button></div>':''));
+}
+function openAuth(){ if(W&&W.state==='pin')authPin(); else if(W&&W.state==='setpin')authSetPin(); else authEmail(); }
+function authEmail(note){
+  shell(1,'<h3>เข้าสู่ระบบด้วย Gmail</h3><div class="hint">เฉพาะอีเมลที่ admin ลงทะเบียนไว้ (HR / admin)</div>'+(note?'<div class="msg er">'+esc(note)+'</div>':'')+
+   '<label>อีเมล Gmail</label><input id="ae" type="email" placeholder="name@gmail.com" onkeydown="if(event.key===\'Enter\')sendOtp()">'+
+   '<button class="btn" style="width:100%;margin-top:14px" onclick="sendOtp()">ส่งรหัส OTP ไปที่อีเมล</button><div id="am"></div>');
+  setTimeout(()=>$('ae')&&$('ae').focus(),50);
+}
+function sendOtp(){
+  const e=$('ae').value.trim().toLowerCase();
+  api('requestOtp',[e]).then(()=>{PENDING=e;authOtp()}).catch(x=>msgEl('am',x.message));
+}
+function authOtp(){
+  shell(2,'<h3>กรอกรหัส OTP</h3><div class="hint">ส่งไปที่ <b>'+esc(PENDING)+'</b> แล้ว · รหัสมีอายุ 10 นาที (ดูในกล่องจดหมาย/สแปม)</div>'+
+   '<label>รหัส OTP 6 หลัก</label><input id="ao" inputmode="numeric" maxlength="6" autocomplete="one-time-code" style="font-size:22px;letter-spacing:6px;text-align:center" onkeydown="if(event.key===\'Enter\')checkOtp()">'+
+   '<label style="font-weight:400;display:flex;gap:8px;align-items:center"><input type="checkbox" id="arem" checked style="width:auto"> จำเครื่องนี้ไว้ (ไม่ต้องขอ OTP ซ้ำ)</label>'+
+   '<button class="btn" style="width:100%;margin-top:12px" onclick="checkOtp()">ยืนยัน</button>'+
+   '<div class="hint" style="margin-top:8px">ไม่ได้รับ? <a href="#" onclick="authEmail();return false">ส่งใหม่ / เปลี่ยนอีเมล</a></div><div id="am"></div>');
+  setTimeout(()=>$('ao').focus(),50);
+}
+function checkOtp(){
+  api('verifyOtp',[PENDING,$('ao').value.trim(),$('arem').checked]).then(r=>{
+    setToken(r.token);
+    if(r.needPin||PIN_RESET){PIN_RESET=false;W={state:'setpin'};authSetPin()}else{W={state:'pin',email:PENDING};authPin()}
+  }).catch(x=>msgEl('am',x.message));
+}
+function pinInputs(id,done){return '<div class="pin" id="'+id+'"'+(done?' data-done="'+done+'"':'')+'>'+[0,1,2,3,4,5].map(i=>'<input type="password" inputmode="numeric" maxlength="1" oninput="pinMove(this)" onkeydown="pinBack(event,this)">').join('')+'</div>'}
+function pinMove(el){el.value=el.value.replace(/\D/g,'');if(el.value&&el.nextElementSibling)el.nextElementSibling.focus();const box=el.parentNode;const v=[...box.children].map(x=>x.value).join('');if(v.length===6&&box.dataset.done)window[box.dataset.done](v)}
+function pinBack(ev,el){if(ev.key==='Backspace'&&!el.value&&el.previousElementSibling)el.previousElementSibling.focus()}
+function pinVal(id){return [...$(id).children].map(x=>x.value).join('')}
+function pinClear(id){[...$(id).children].forEach(x=>x.value='');$(id).children[0].focus()}
+function authSetPin(){
+  shell(3,'<h3>ตั้ง PIN 6 หลัก</h3><div class="hint">ใช้ PIN นี้เข้าระบบบนเครื่องที่จำไว้ (ขอ PIN ใหม่ตามรอบเวลาที่ admin กำหนด)</div><label>PIN ใหม่</label>'+pinInputs('p1')+'<label>ยืนยัน PIN</label>'+pinInputs('p2')+
+   '<button class="btn" style="width:100%;margin-top:6px" onclick="savePin()">บันทึก PIN และเข้าสู่ระบบ</button><div id="am"></div>');
+  setTimeout(()=>$('p1').children[0].focus(),50);
+}
+function savePin(){
+  const a=pinVal('p1'),b=pinVal('p2');
+  if(a!==b)return msgEl('am','PIN สองช่องไม่ตรงกัน');
+  api('setPin',[TOKEN,a]).then(afterLogin).catch(x=>msgEl('am',x.message));
+}
+function authPin(){
+  shell(3,'<h3>ใส่ PIN</h3><div class="hint">'+esc((W&&(W.name||W.email))||'')+(W&&W.deviceUntil?'<br>เครื่องนี้จำไว้ถึง '+new Date(W.deviceUntil).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'2-digit'}):'')+'</div>'+
+   pinInputs('pp','checkPin')+'<div id="am"></div>'+
+   '<div class="hint" style="text-align:center;margin-top:8px"><a href="#" onclick="forgotPin();return false">ลืม PIN / ไม่ใช่บัญชีนี้ → ยืนยันด้วย OTP ใหม่</a></div>');
+  setTimeout(()=>$('pp').children[0].focus(),50);
+}
+function checkPin(v){api('unlock',[TOKEN,v]).then(afterLogin).catch(x=>{if($('pp')){pinClear('pp');msgEl('am',x.message)}})}
+function forgotPin(){const t=TOKEN;setToken('');W={state:'none'};PIN_RESET=true;if(t)callServer('forgetDevice',[t]).catch(()=>{});authEmail()}
+function afterLogin(w){W=w;closeAuth();toast('เข้าสู่ระบบแล้ว');api('loadAll',[TOKEN]).then(d=>{D=d;syncW();go(CUR==='dash'?'needs-add':CUR)})}
+function logout(){api('logout',[TOKEN]).finally(()=>{W.state='pin';D=null;go('dash');toast('ออกจากระบบแล้ว (เครื่องยังจำไว้ — ครั้งหน้าใส่แค่ PIN)')})}
+setInterval(()=>{if(loggedIn()&&Date.now()>W.sessionUntil){W.state='pin';D=null;if(CUR!=='dash'){go('dash');authPin()}else render()}},60000);
+
+/* ===================== NAV ===================== */
+const PAGES=[
+ {sec:'สาธารณะ'},{id:'dash',ic:'📊',t:'ภาพรวมงบ',pub:1},
+ {sec:'Training Needs (ตามนโยบาย)'},{id:'plan',ic:'📋',t:'แผนอบรมตามนโยบาย'},{id:'needs-add',ic:'✍️',t:'บันทึกไปอบรม/ลาอบรม'},
+ {sec:'Training Want'},{id:'want-add',ic:'🎯',t:'บันทึกเบิก Training Want'},
+ {sec:'รายงาน'},{id:'list',ic:'🗂️',t:'รายการทั้งหมด'},
+ {sec:'ผู้ดูแล',admin:1},{id:'set',ic:'⚙️',t:'ตั้งค่า (admin)',admin:1}];
+function menu(o){$('side').classList.toggle('open',o);$('ovl').classList.toggle('open',o)}
+function go(id){CUR=id;menu(false);render();window.scrollTo(0,0)}
+function render(){
+  const li=loggedIn()&&D,ad=li&&isAdmin();
+  if(CUR!=='dash'&&!li){CUR='dash';openAuth()}
+  if(CUR==='set'&&!ad)CUR='dash';
+  $('nav').innerHTML=PAGES.map(p=>{
+    if(p.admin&&!ad)return '';if(p.sec)return '<div class="sec">'+p.sec+'</div>';
+    return '<button class="'+(CUR===p.id?'on':'')+'" onclick="'+(p.pub||li?"go('"+p.id+"')":'openAuth()')+'">'+p.ic+' '+p.t+(!p.pub&&!li?'<span class="lk">🔒</span>':'')+'</button>';
+  }).join('');
+  $('usr').innerHTML=li?'<b>'+esc(W.name)+'</b> · '+(W.role==='admin'?'admin':'HR')+'<br><a href="#" onclick="logout();return false">ออกจากระบบ</a>':'<button class="btn s" onclick="openAuth()">🔐 เข้าสู่ระบบ</button>';
+  $('sess').innerHTML=li?'PIN หมดอายุ '+new Date(W.sessionUntil).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})+' น.<br>จำเครื่องถึง '+new Date(W.deviceUntil).toLocaleDateString('th-TH',{day:'numeric',month:'short'}):(W&&W.state==='pin'?'เครื่องนี้จำไว้แล้ว — ใส่ PIN':'ยังไม่ได้เข้าสู่ระบบ');
+  const fy=(D&&D.fy)||(DASH&&DASH.fy)||'';$('brandT').textContent='ระบบงบอบรม ปีงบ '+fy;
+  const pg=PAGES.find(p=>p.id===CUR);$('ttl').textContent=pg.ic+' '+pg.t;
+  ({dash:pDash,plan:pPlan,'needs-add':pNeedAdd,'want-add':pWantAdd,list:pList,set:pSet})[CUR]();
+}
+
+/* ===================== CALCS (จาก D) ===================== */
+function wantRows(){const used={};D.entries.filter(e=>e.type==='want'&&active(e)).forEach(e=>used[e.dept]=(used[e.dept]||0)+e.amount);
+  return D.depts.map(b=>({...b,used:used[b.dept]||0,remain:b.budget-(used[b.dept]||0)}))}
+function planActual(id){const l=D.entries.filter(e=>e.type==='need'&&e.kind==='plan'&&e.planId===id&&active(e));return {cost:l.reduce((s,e)=>s+total(e),0),people:l.reduce((s,e)=>s+e.names.length,0),n:l.length}}
+
+/* ===================== DASHBOARD (สาธารณะ) ===================== */
+let DTAB='need';
+function loadDash(){callServer('getDashboard',[]).then(d=>{DASH=d;if(CUR==='dash')render()}).catch(e=>toast(em(e)))}
+function pDash(){
+  if(!DASH){$('page').innerHTML='<div class="card hint">กำลังโหลด…</div>';return}
+  const nr=DASH.needRows,wr=DASH.wantRows;
+  const P=nr.reduce((s,r)=>s+r.plan,0),I=nr.reduce((s,r)=>s+r.inp,0),O=nr.reduce((s,r)=>s+r.off,0),WB=wr.reduce((s,r)=>s+r.budget,0),WU=wr.reduce((s,r)=>s+r.used,0);
+  let h='<div class="kpis"><div class="kpi">งบตามแผนนโยบาย<b>'+fmt(P)+'</b></div><div class="kpi g">ใช้จริง ในแผน<b>'+fmt(I)+'</b></div><div class="kpi o">ใช้จริง นอกแผน (จำเป็น)<b>'+fmt(O)+'</b></div><div class="kpi">Training Want ใช้ไป<b>'+fmt(WU)+' <small style="font-size:13px;color:#5b6476">/ '+fmt(WB)+'</small></b></div><div class="kpi" style="border-color:var(--b)">รวมค่าใช้จ่ายอบรมทั้งหมด<b>'+fmt(I+O+WU)+'</b></div></div>';
+  h+='<div class="row" style="margin-bottom:12px"><div class="seg"><button class="'+(DTAB==='need'?'on':'')+'" onclick="DTAB=\'need\';render()">Training Needs (นโยบาย)</button><button class="'+(DTAB==='want'?'on':'')+'" onclick="DTAB=\'want\';render()">Training Want</button></div><span style="flex:1"></span><button class="btn s" onclick="xlsxSummary()">⬇ Excel สรุป</button>'+(loggedIn()&&D?' <button class="btn s" onclick="xlsxFull()">⬇ Excel ฉบับเต็ม</button>':'')+'</div>';
+  if(DTAB==='need'){
+    h+='<div class="card scroll"><h3>รายกลุ่มงาน — แผน vs ใช้จริง</h3><table><thead><tr><th>กลุ่มงาน</th><th class="n">หลักสูตรในแผน</th><th class="n">งบตามแผน</th><th class="n">ใช้ในแผน</th><th class="n">นอกแผน</th><th class="n">รวมใช้จริง</th><th class="n">คน·วันลาอบรม</th><th>ใช้ไป/แผน</th></tr></thead><tbody>'+
+     nr.map(r=>'<tr><td>'+esc(r.group)+'</td><td class="n">'+r.done+'/'+r.courses+'</td><td class="n">'+fmt(r.plan)+'</td><td class="n">'+fmt(r.inp)+'</td><td class="n" style="color:#93590e">'+fmt(r.off)+'</td><td class="n"><b>'+fmt(r.inp+r.off)+'</b></td><td class="n">'+r.days+'</td><td>'+bar(pct(r.inp+r.off,r.plan))+'</td></tr>').join('')+
+     '<tr class="grp"><td>รวม</td><td class="n">'+nr.reduce((s,r)=>s+r.done,0)+'/'+nr.reduce((s,r)=>s+r.courses,0)+'</td><td class="n">'+fmt(P)+'</td><td class="n">'+fmt(I)+'</td><td class="n">'+fmt(O)+'</td><td class="n">'+fmt(I+O)+'</td><td class="n">'+nr.reduce((s,r)=>s+r.days,0)+'</td><td>'+bar(pct(I+O,P))+'</td></tr></tbody></table>'+
+     '<div class="hint" style="margin-top:8px">“คน·วันลาอบรม” = จำนวนผู้เข้าอบรม × จำนวนวัน · หน้านี้ไม่แสดงชื่อบุคคล · อัปเดต '+new Date(DASH.updated).toLocaleString('th-TH')+'</div></div>';
+  }else{
+    h+='<div class="card scroll"><h3>Training Want รายหน่วยงาน</h3><table><thead><tr><th>หน่วยงาน</th><th class="n">วงเงิน</th><th class="n">ใช้ไป</th><th class="n">คงเหลือ</th><th>สัดส่วน</th></tr></thead><tbody>'+
+     wr.map(r=>'<tr><td>'+esc(r.dept)+'</td><td class="n">'+fmt(r.budget)+'</td><td class="n">'+fmt(r.used)+'</td><td class="n" style="'+(r.remain<0?'color:#d9485a;font-weight:700':'')+'">'+fmt(r.remain)+'</td><td>'+bar(pct(r.used,r.budget))+'</td></tr>').join('')+'</tbody></table></div>';
+  }
+  $('page').innerHTML=h;
+}
+
+/* ===================== แผนอบรมตามนโยบาย ===================== */
+let PQ='',PG='';
+function pPlan(){
+  $('page').innerHTML='<div class="card"><div class="grid"><div><label>ค้นหาหลักสูตร</label><input id="pq" value="'+esc(PQ)+'" oninput="PQ=this.value;pPlanT()"></div><div><label>กลุ่มงาน</label><select id="pg" onchange="PG=this.value;pPlanT()"><option value="">ทั้งหมด</option>'+opt(D.groups,PG)+'</select></div></div></div>'+
+   (isAdmin()?'<div class="row" style="margin-bottom:12px"><button class="btn" onclick="editPlan()">+ เพิ่มหลักสูตรในแผน (admin)</button></div>':'')+
+   '<div class="card scroll"><table><thead><tr><th>หลักสูตร (ตามแผน)</th><th>ระยะเวลา</th><th class="n">คน แผน/จริง</th><th class="n">งบแผน</th><th class="n">ใช้จริง</th><th>สถานะ</th><th></th></tr></thead><tbody id="pt"></tbody></table></div>';pPlanT();
+}
+function pPlanT(){
+  let last='';const g=PG,qq=PQ.trim();
+  $('pt').innerHTML=D.plan.filter(p=>(!g||p.group===g)&&(!qq||p.course.includes(qq))).sort((a,b)=>D.groups.indexOf(a.group)-D.groups.indexOf(b.group)).map(p=>{
+    const a=planActual(p.id);
+    const st=!a.n?'<span class="tag">ยังไม่ไป</span>':a.people>=p.people?'<span class="tag plan">ครบตามแผน</span>':'<span class="tag off">ไปบางส่วน</span>';
+    const over=p.cost&&a.cost>p.cost?' style="color:#d9485a;font-weight:700"':'';
+    const head=p.group!==last?(last=p.group,'<tr class="grp"><td colspan="7">'+esc(p.group)+'</td></tr>'):'';
+    return head+'<tr><td>'+esc(p.course)+(p.note?'<div class="hint">'+esc(p.note)+'</div>':'')+'</td><td>'+esc(p.duration)+'</td><td class="n">'+p.people+' / '+a.people+'</td><td class="n">'+fmt(p.cost)+'</td><td class="n"'+over+'>'+fmt(a.cost)+'</td><td>'+st+'</td><td style="white-space:nowrap"><button class="btn s" onclick="PREFILL='+q(p.id)+';go(\'needs-add\')">+ บันทึก</button>'+(isAdmin()?' <button class="btn s" onclick="editPlan('+q(p.id)+')">✏️</button>':'')+'</td></tr>';
+  }).join('')||'<tr><td colspan="7" class="hint">ไม่พบหลักสูตร</td></tr>';
+}
+function editPlan(id){
+  const p=D.plan.find(x=>x.id===id)||{group:D.groups[0],course:'',duration:'',people:1,cost:0,note:''};
+  modal('<h3>'+(id?'แก้ไขหลักสูตรในแผน '+esc(id):'เพิ่มหลักสูตรในแผน')+'</h3><label>กลุ่มงาน</label><select id="eg">'+opt(D.groups,p.group)+'</select><label>หลักสูตร *</label><input id="ec" value="'+esc(p.course)+'"><div class="grid"><div><label>ระยะเวลา</label><input id="edu" value="'+esc(p.duration)+'"></div><div><label>จำนวนคน</label><input id="ep" type="number" value="'+p.people+'"></div><div><label>งบ (บาท)</label><input id="eb" type="number" value="'+p.cost+'"></div></div><label>หมายเหตุ / รายชื่อในแผน</label><textarea id="en">'+esc(p.note)+'</textarea>'+
+   '<div class="row" style="margin-top:12px"><button class="btn" onclick="savePlan('+q(id||'')+')">💾 บันทึก</button><button class="btn gh" onclick="closeAuth()">ปิด</button>'+(id?'<span style="flex:1"></span><button class="btn d" onclick="delPlan('+q(id)+')">🗑 ลบออกจากแผน</button>':'')+'</div><div id="em"></div>');
+}
+function savePlan(id){api('savePlan',[TOKEN,id,{group:$('eg').value,course:$('ec').value,duration:$('edu').value,people:$('ep').value,cost:$('eb').value,note:$('en').value}]).then(()=>{closeAuth();render();toast('บันทึกแผนแล้ว')}).catch(x=>msgEl('em',x.message))}
+function delPlan(id){api('deletePlan',[TOKEN,id]).then(()=>{closeAuth();render();toast('ลบออกจากแผนแล้ว')}).catch(x=>msgEl('em',x.message))}
+
+/* ===================== ฟอร์ม Training Needs ===================== */
+let NF={kind:'plan',names:[]},EDIT_N=null,EDIT_W=null;
+function editEntry(id){const e=D.entries.find(x=>x.id===id);if(e.type==='want'){EDIT_W=id;go('want-add')}else{EDIT_N=id;NF={kind:e.kind,names:[...e.names],planId:e.planId,group:e.group};go('needs-add')}}
+function pNeedAdd(){
+  if(PREFILL){NF={kind:'plan',names:[],planId:PREFILL};PREFILL=null;EDIT_N=null}
+  const k=NF.kind,G=D.groups;
+  let h='<div class="card"'+(EDIT_N?' style="border:2px solid var(--wn)"':'')+'><h3>'+(EDIT_N?'✏️ แก้ไขรายการ '+esc(EDIT_N)+' (admin)':'บันทึกการไปอบรม / ลาไปอบรม ตามนโยบาย (Training Needs)')+'</h3>'+
+  '<div class="seg"><button class="'+(k==='plan'?'on':'')+'" onclick="NF.kind=\'plan\';pNeedAdd()">✅ ในแผน (อนุมัติแล้ว)</button><button class="'+(k==='off'?'on':'')+'" onclick="NF.kind=\'off\';pNeedAdd()">⚠️ นอกแผน (จำเป็น)</button></div>';
+  if(k==='plan'){
+    const sel=D.plan.find(p=>p.id===NF.planId)||null,g=sel?sel.group:(NF.group||G[0]);
+    h+='<div class="grid"><div><label>กลุ่มงาน *</label><select id="ng" onchange="NF.group=this.value;NF.planId=null;pNeedAdd()">'+opt(G,g)+'</select></div>'+
+    '<div><label>หลักสูตรในแผน *</label><select id="np" onchange="NF.planId=this.value;pNeedAdd()"><option value="">— เลือกหลักสูตร —</option>'+D.plan.filter(p=>p.group===g).map(p=>'<option value="'+esc(p.id)+'"'+(sel&&sel.id===p.id?' selected':'')+'>'+esc(p.course)+' ('+esc(p.duration||'-')+')</option>').join('')+'</select></div></div>';
+    if(sel){const a=planActual(sel.id);h+='<div class="planbox">📌 แผน: <b>'+sel.people+' คน · '+fmt(sel.cost)+' บาท</b> · ระยะเวลา '+esc(sel.duration||'-')+'<br>ใช้ไปแล้ว: '+a.people+' คน · '+fmt(a.cost)+' บาท → <b>คงเหลือ '+fmt(sel.cost-a.cost)+' บาท</b>'+(sel.note?'<div class="hint">หมายเหตุแผน: '+esc(sel.note)+'</div>':'')+'</div>'}
+  }else{
+    h+='<div class="grid"><div><label>กลุ่มงาน *</label><select id="ng">'+opt(G,NF.group)+'</select></div><div><label>ชื่อหลักสูตร *</label><input id="nc" placeholder="ชื่อหลักสูตร / การประชุม"></div></div>'+
+    '<div class="offbox"><label style="margin-top:0">เหตุผลความจำเป็น (นอกแผน) *</label><textarea id="nr" placeholder="เช่น สสจ./กระทรวงสั่งการ, ข้อกำหนดตามกฎหมาย, ผู้รับผิดชอบงานใหม่"></textarea>'+
+    '<div class="grid"><div><label>ผู้อนุมัติ</label><select id="nap"><option>ผู้อำนวยการ</option><option>รองผู้อำนวยการ</option></select></div><div><label>วันที่อนุมัติ</label><input type="date" id="nad"></div></div></div>';
+  }
+  h+='<label>ผู้เข้าอบรม * <span class="hint">(พิมพ์ชื่อแล้วกด Enter — ใส่ได้หลายคน)</span></label><input id="nn" placeholder="ชื่อ-สกุล" onkeydown="if(event.key===\'Enter\'){event.preventDefault();addName()}"><div class="chips" id="chips"></div>'+
+  '<div class="grid"><div><label>วันที่ไป *</label><input type="date" id="nf" onchange="calcDays()"></div><div><label>วันที่กลับ *</label><input type="date" id="nt" onchange="calcDays()"></div><div><label>จำนวนวันลาอบรม (ต่อคน)</label><input type="number" id="nd" min="0" step="0.5"></div>'+
+  '<div><label>รูปแบบ</label><select id="nm"><option value="onsite">ไปอบรม (onsite)</option><option value="online">ออนไลน์</option><option value="hybrid">ผสม</option></select></div>'+
+  '<div><label>ผู้จัด / สถานที่</label><input id="no"></div><div><label>เลขที่หนังสือขออนุมัติไปราชการ</label><input id="ndoc" placeholder="พร 0032/..."></div></div>'+
+  '<h3 style="margin-top:16px">ค่าใช้จ่ายจริง (รวมทุกคน)</h3><div class="grid">'+
+  COSTS.map(([k,t])=>'<div><label>'+t+'</label><input type="number" min="0" class="cst" data-k="'+k+'" oninput="calcCost()" placeholder="0"></div>').join('')+
+  '</div><div class="sum"><span>รวมค่าใช้จ่ายรายการนี้</span><b id="ctot">0</b></div><div class="hint" id="cper"></div>'+
+  '<label>หมายเหตุ</label><input id="nx">'+
+  '<div class="row" style="margin-top:14px"><button class="btn" onclick="saveNeed()">💾 '+(EDIT_N?'บันทึกการแก้ไข':'บันทึก')+'</button>'+(EDIT_N?'<button class="btn gh" onclick="EDIT_N=null;NF={kind:\'plan\',names:[]};go(\'list\')">ยกเลิกการแก้ไข</button>':'<button class="btn gh" onclick="NF={kind:NF.kind,names:[]};pNeedAdd()">ล้างฟอร์ม</button>')+'</div><div id="nmsg"></div></div>';
+  $('page').innerHTML=h;chips();
+  if(EDIT_N){const e=D.entries.find(x=>x.id===EDIT_N);const sv=(i,v)=>{if($(i)&&v!=null)$(i).value=v};
+    sv('nf',e.from);sv('nt',e.to);sv('nd',e.days);sv('nm',e.mode);sv('no',e.org);sv('ndoc',e.doc);sv('nx',e.note);
+    document.querySelectorAll('.cst').forEach(x=>x.value=(e.cost&&e.cost[x.dataset.k])||'');
+    if(NF.kind==='off'){sv('ng',e.group);if(e.kind==='off')sv('nc',e.course);sv('nr',e.offReason);sv('nap',e.approver||'ผู้อำนวยการ');sv('nad',e.approveDate)}
+    calcCost()}
+}
+const COSTS=[['reg','ค่าลงทะเบียน'],['allow','ค่าเบี้ยเลี้ยง'],['hotel','ค่าที่พัก'],['travel','ค่าพาหนะ'],['other','อื่น ๆ']];
+function addName(){const v=$('nn').value.trim();if(v){v.split(/\s*,\s*/).filter(String).forEach(n=>NF.names.push(n));$('nn').value='';chips();calcCost()}}
+function chips(){$('chips').innerHTML=NF.names.map((n,i)=>'<span class="chip">'+esc(n)+'<button onclick="NF.names.splice('+i+',1);chips();calcCost()">×</button></span>').join('')}
+function calcDays(){const f=$('nf').value,t=$('nt').value;if(f&&t){const d=(new Date(t)-new Date(f))/864e5+1;$('nd').value=d>0?d:''}}
+function calcCost(){const s=[...document.querySelectorAll('.cst')].reduce((a,x)=>a+(+x.value||0),0);$('ctot').textContent=fmt(s)+' บาท';const n=NF.names.length;$('cper').textContent=n>1?'เฉลี่ย '+fmt(Math.round(s/n))+' บาท/คน ('+n+' คน)':'';
+  if(NF.kind==='plan'&&NF.planId){const p=D.plan.find(x=>x.id===NF.planId);if(!p)return;const o=EDIT_N&&D.entries.find(x=>x.id===EDIT_N),r=p.cost-planActual(p.id).cost+(o&&o.planId===p.id&&active(o)?total(o):0);
+    if(s>r&&p.cost)$('cper').innerHTML+=' <span style="color:#d9485a;font-weight:700">⚠ เกินงบคงเหลือของหลักสูตร '+fmt(s-r)+' บาท</span>'}}
+function saveNeed(){
+  if($('nn').value.trim())addName();
+  const e={kind:NF.kind,names:[...NF.names],from:$('nf').value,to:$('nt').value,days:$('nd').value,mode:$('nm').value,org:$('no').value,doc:$('ndoc').value,note:$('nx').value,cost:{}};
+  document.querySelectorAll('.cst').forEach(x=>e.cost[x.dataset.k]=+x.value||0);
+  if(NF.kind==='plan')e.planId=NF.planId;
+  else{e.group=$('ng').value;e.course=$('nc').value;e.offReason=$('nr').value;e.approver=$('nap').value;e.approveDate=$('nad').value}
+  if(!e.names.length)return msgEl('nmsg','กรุณาใส่ผู้เข้าอบรมอย่างน้อย 1 คน');
+  if(EDIT_N){const id=EDIT_N;return api('updateNeed',[TOKEN,id,e]).then(()=>{EDIT_N=null;NF={kind:'plan',names:[]};go('list');toast('บันทึกการแก้ไขแล้ว');loadDash()}).catch(x=>msgEl('nmsg',x.message))}
+  api('addNeed',[TOKEN,e]).then(r=>{NF={kind:NF.kind,names:[],planId:NF.kind==='plan'?NF.planId:null,group:NF.group};pNeedAdd();msgEl('nmsg','บันทึกแล้ว · '+e.names.length+' คน · รวม '+fmt(r.total)+' บาท',true);loadDash()}).catch(x=>msgEl('nmsg',x.message));
+}
+
+/* ===================== ฟอร์ม Training Want ===================== */
+function pWantAdd(){
+  const ad=isAdmin(),o=EDIT_W&&D.entries.find(x=>x.id===EDIT_W);
+  $('page').innerHTML='<div class="card"'+(o?' style="border:2px solid var(--wn)"':'')+'><h3>'+(o?'✏️ แก้ไขรายการ '+esc(o.id)+' (admin)':'บันทึกการเบิก Training Want')+'</h3><div class="grid">'+
+  '<div><label>หน่วยงาน *</label><select id="wd" onchange="wRem()">'+opt(D.depts.map(b=>b.dept),o?o.dept:'')+'</select></div>'+
+  '<div><label>ชื่อผู้เบิก *</label><input id="wn"></div><div><label>วันที่เบิก *</label><input type="date" id="wdt" value="'+new Date().toISOString().slice(0,10)+'"></div>'+
+  '<div><label>งบที่ใช้ (บาท) *</label><input type="number" id="wa" min="1"></div><div><label>รายการ/หลักสูตร</label><input id="wi"></div><div><label>หมายเหตุ</label><input id="wx"></div></div>'+
+  '<div class="planbox" id="wr"></div>'+(ad?'<label>เหตุผลอนุมัติเกินวงเงิน (admin)</label><input id="wo">':'')+
+  '<div class="row" style="margin-top:14px"><button class="btn" onclick="saveWant()">💾 '+(o?'บันทึกการแก้ไข':'บันทึก')+'</button>'+(o?'<button class="btn gh" onclick="EDIT_W=null;go(\'list\')">ยกเลิกการแก้ไข</button>':'')+'</div><div id="wm"></div></div>';
+  if(o){$('wn').value=o.name;$('wdt').value=o.date;$('wa').value=o.amount;$('wi').value=o.item||'';$('wx').value=o.note||''}
+  wRem();
+}
+function wRem(){const r=wantRows().find(x=>x.dept===$('wd').value);if(r)$('wr').innerHTML='วงเงิน '+fmt(r.budget)+' · ใช้ไป '+fmt(r.used)+' · <b>คงเหลือ '+fmt(r.remain)+' บาท</b>'}
+function saveWant(){
+  const e={dept:$('wd').value,name:$('wn').value,date:$('wdt').value,amount:$('wa').value,item:$('wi').value,note:$('wx').value,overrideReason:$('wo')?$('wo').value:''};
+  if(EDIT_W){const id=EDIT_W;return api('updateWant',[TOKEN,id,e]).then(()=>{EDIT_W=null;go('list');toast('บันทึกการแก้ไขแล้ว');loadDash()}).catch(x=>msgEl('wm',x.message))}
+  api('addWant',[TOKEN,e]).then(r=>{['wn','wa','wi','wx','wo'].forEach(i=>$(i)&&($(i).value=''));wRem();msgEl('wm','บันทึกแล้ว · คงเหลือ '+fmt(r.remaining)+' บาท',true);loadDash()}).catch(x=>msgEl('wm',x.message));
+}
+
+/* ===================== รายการทั้งหมด ===================== */
+let LT='all',LQ='',LF='';
+function pList(){
+  $('page').innerHTML='<div class="card"><div class="row" style="margin-bottom:6px"><div class="seg">'+[['all','ทั้งหมด'],['plan','ในแผน'],['off','นอกแผน'],['want','Want']].map(([k,t])=>'<button class="'+(LT===k?'on':'')+'" onclick="LT=\''+k+'\';pList()">'+t+'</button>').join('')+'</div><span style="flex:1"></span><button class="btn s" onclick="xlsxFull(true)">⬇ Excel (ตามตัวกรอง)</button> <button class="btn s" onclick="xlsxFull()">⬇ Excel ฉบับเต็ม</button></div>'+
+  '<div class="grid"><div><label>ค้นหา (ชื่อ / หลักสูตร)</label><input id="lq" value="'+esc(LQ)+'" oninput="LQ=this.value;lT()"></div><div><label>วันที่ตั้งแต่</label><input type="date" id="lf" value="'+LF+'" onchange="LF=this.value;lT()"></div></div></div>'+
+  '<div class="card scroll"><table><thead><tr><th>วันที่</th><th>ประเภท</th><th>กลุ่มงาน/หน่วยงาน</th><th>หลักสูตร</th><th>ผู้เข้าอบรม</th><th class="n">วัน</th><th class="n">บาท</th><th>สถานะ</th><th></th></tr></thead><tbody id="lt"></tbody></table><div class="sum" id="lsum"></div></div>';lT();
+}
+function lRows(){return D.entries.filter(e=>(LT==='all'||(LT==='want'?e.type==='want':e.kind===LT))&&(!LQ||JSON.stringify([e.name,e.names,e.course,e.item]).includes(LQ))&&(!LF||(e.from||e.date)>=LF)).slice().sort((a,b)=>String(b.from||b.date).localeCompare(String(a.from||a.date)))}
+function lT(){
+  const rows=lRows(),ad=isAdmin();
+  $('lt').innerHTML=rows.map(e=>{const w=e.type==='want',id=q(e.id);
+    const tg=w?'<span class="tag want">Want</span>':e.kind==='plan'?'<span class="tag plan">ในแผน</span>':'<span class="tag off">นอกแผน</span>';
+    const sub=[w?e.reason:e.offReason,!w&&e.statusNote].filter(Boolean).map(x=>'<div class="hint">'+esc(x)+'</div>').join('')+(e.doc?'<div class="hint">หนังสือ: '+esc(e.doc)+'</div>':'');
+    return '<tr'+(active(e)?'':' style="opacity:.55"')+'><td>'+be(w?e.date:e.from)+(w||e.to===e.from?'':' – '+be(e.to))+'</td><td>'+tg+'</td><td>'+esc(w?e.dept:e.group)+'</td><td>'+esc(w?e.item:e.course)+sub+'</td><td>'+esc(w?e.name:e.names.join(', '))+'</td><td class="n">'+(w?'-':e.days)+'</td><td class="n">'+fmt(total(e))+'</td><td><span class="tag '+(active(e)?'':'x')+'">'+esc(e.status)+'</span></td>'+
+     '<td style="white-space:nowrap">'+(ad?'<button class="btn s" onclick="editEntry('+id+')">✏️ แก้ไข</button> ':'')+(active(e)?'<button class="btn d" onclick="cancelE('+id+')">ยกเลิก</button>':(ad?'<button class="btn s" onclick="restoreE('+id+')">↩ กู้คืน</button>':''))+(ad?' <button class="btn d" onclick="delE('+id+')">🗑</button>':'')+(e.editedBy?'<div class="hint">แก้ไขโดย '+esc(String(e.editedBy).split('@')[0])+'</div>':'')+'</td></tr>'}).join('')||'<tr><td colspan="9" class="hint">ไม่มีรายการ</td></tr>';
+  const a=rows.filter(active);$('lsum').innerHTML='<span>รวม '+a.length+' รายการ (ไม่นับที่ยกเลิก)</span><b>'+fmt(a.reduce((s,e)=>s+total(e),0))+' บาท</b>';
+}
+function cancelE(id){modal('<h3>ยกเลิกรายการ '+esc(id)+'</h3><label>เหตุผลการยกเลิก *</label><textarea id="cr"></textarea><div class="row" style="margin-top:12px"><button class="btn" onclick="doCancel('+q(id)+')">ยืนยันยกเลิก</button><button class="btn gh" onclick="closeAuth()">ไม่ยกเลิก</button></div><div id="cm"></div>')}
+function doCancel(id){api('cancelEntry',[TOKEN,id,$('cr').value]).then(()=>{closeAuth();lT();toast('ยกเลิกรายการแล้ว');loadDash()}).catch(x=>msgEl('cm',x.message))}
+function restoreE(id){api('restoreEntry',[TOKEN,id]).then(()=>{lT();toast('กู้คืนรายการแล้ว');loadDash()}).catch(x=>toast(x.message))}
+function delE(id){modal('<h3>ลบรายการ '+esc(id)+' ถาวร?</h3><div class="msg er">ลบแล้วกู้คืนไม่ได้ — ถ้าต้องการเก็บประวัติ ให้ใช้ “ยกเลิก” แทน</div><div class="row" style="margin-top:12px"><button class="btn" style="background:var(--er)" onclick="doDel('+q(id)+')">ลบถาวร</button><button class="btn gh" onclick="closeAuth()">ไม่ลบ</button></div><div id="cm"></div>')}
+function doDel(id){api('deleteEntry',[TOKEN,id]).then(()=>{closeAuth();lT();toast('ลบแล้ว');loadDash()}).catch(x=>msgEl('cm',x.message))}
+
+/* ===================== EXCEL (.xlsx) ===================== */
+function xlsxReady(){if(window.XLSX)return true;toast('ไลบรารี Excel ยังโหลดไม่เสร็จ — ลองใหม่อีกครั้ง');return false}
+function sheet(rows,widths){const ws=XLSX.utils.aoa_to_sheet(rows);if(widths)ws['!cols']=widths.map(w=>({wch:w}));return ws}
+function stamp(){const d=new Date();return (d.getFullYear()+543)+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')}
+function sumSheets(wb,nr,wr,fy){
+  const P=nr.reduce((s,r)=>s+r.plan,0),I=nr.reduce((s,r)=>s+r.inp,0),O=nr.reduce((s,r)=>s+r.off,0),WB=wr.reduce((s,r)=>s+r.budget,0),WU=wr.reduce((s,r)=>s+r.used,0);
+  XLSX.utils.book_append_sheet(wb,sheet([['สรุปค่าใช้จ่ายการอบรม โรงพยาบาลร้องกวาง ปีงบประมาณ '+fy],['ข้อมูล ณ '+new Date().toLocaleString('th-TH')],[],
+    ['รายการ','บาท'],['งบตามแผนนโยบาย (Training Needs)',P],['ใช้จริง ในแผน',I],['ใช้จริง นอกแผน (จำเป็น)',O],['วงเงิน Training Want',WB],['Training Want ใช้ไป',WU],['รวมค่าใช้จ่ายอบรมทั้งหมด',I+O+WU]],[40,16]),'สรุป');
+  XLSX.utils.book_append_sheet(wb,sheet([['กลุ่มงาน','หลักสูตรในแผน','ไปแล้ว','งบตามแผน','ใช้ในแผน','นอกแผน','รวมใช้จริง','คงเหลือจากแผน','คน·วันลาอบรม','% ใช้ไป/แผน'],
+    ...nr.map(r=>[r.group,r.courses,r.done,r.plan,r.inp,r.off,r.inp+r.off,r.plan-r.inp-r.off,r.days,pct(r.inp+r.off,r.plan)]),
+    ['รวม',nr.reduce((s,r)=>s+r.courses,0),nr.reduce((s,r)=>s+r.done,0),P,I,O,I+O,P-I-O,nr.reduce((s,r)=>s+r.days,0),pct(I+O,P)]],[40,12,8,12,12,12,12,14,12,12]),'Needs รายกลุ่มงาน');
+  XLSX.utils.book_append_sheet(wb,sheet([['หน่วยงาน','วงเงิน','ใช้ไป','คงเหลือ','% ใช้ไป'],...wr.map(r=>[r.dept,r.budget,r.used,r.remain,pct(r.used,r.budget)]),['รวม',WB,WU,WB-WU,pct(WU,WB)]],[26,12,12,12,10]),'Want รายหน่วยงาน');
+}
+function xlsxSummary(){if(!xlsxReady()||!DASH)return;const wb=XLSX.utils.book_new();sumSheets(wb,DASH.needRows,DASH.wantRows,DASH.fy);XLSX.writeFile(wb,'สรุปงบอบรม_'+DASH.fy+'_'+stamp()+'.xlsx')}
+function xlsxFull(filtered){
+  if(!xlsxReady()||!D)return;
+  const wb=XLSX.utils.book_new(),E=filtered?lRows():D.entries,st=e=>e.status;
+  if(!filtered&&DASH)sumSheets(wb,DASH.needRows,DASH.wantRows,D.fy);
+  if(!filtered)XLSX.utils.book_append_sheet(wb,sheet([['รหัส','กลุ่มงาน','หลักสูตร','ระยะเวลา','คน (แผน)','งบ (แผน)','คน (จริง)','ใช้จริง','คงเหลือ','สถานะ','หมายเหตุแผน'],
+    ...D.plan.map(p=>{const a=planActual(p.id);return [p.id,p.group,p.course,p.duration,p.people,p.cost,a.people,a.cost,p.cost-a.cost,!a.n?'ยังไม่ไป':a.people>=p.people?'ครบตามแผน':'ไปบางส่วน',p.note]})],[7,34,50,16,9,11,9,11,11,12,40]),'แผน vs จริง');
+  const N=E.filter(e=>e.type==='need');
+  XLSX.utils.book_append_sheet(wb,sheet([['รหัส','ประเภท','กลุ่มงาน','หลักสูตร','ผู้เข้าอบรม','จำนวนคน','วันที่ไป','วันที่กลับ','วันลา/คน','รูปแบบ','ผู้จัด/สถานที่','เลขที่หนังสือ','ค่าลงทะเบียน','ค่าเบี้ยเลี้ยง','ค่าที่พัก','ค่าพาหนะ','อื่นๆ','รวม','เหตุผลนอกแผน','ผู้อนุมัติ','วันที่อนุมัติ','หมายเหตุ','สถานะ','หมายเหตุสถานะ','ผู้บันทึก'],
+    ...N.map(e=>[e.id,e.kind==='plan'?'ในแผน':'นอกแผน',e.group,e.course,e.names.join(', '),e.names.length,e.from,e.to,e.days,e.mode,e.org,e.doc,e.cost.reg,e.cost.allow,e.cost.hotel,e.cost.travel,e.cost.other,total(e),e.offReason||'',e.approver||'',e.approveDate||'',e.note||'',st(e),e.statusNote||'',e.by])],
+    [14,9,30,40,36,8,11,11,8,9,24,16,11,11,11,11,9,11,36,14,11,24,9,30,24]),'รายการ Needs');
+  const Wn=E.filter(e=>e.type==='want');
+  XLSX.utils.book_append_sheet(wb,sheet([['รหัส','วันที่เบิก','หน่วยงาน','ชื่อผู้เบิก','งบที่ใช้','รายการ/หลักสูตร','หมายเหตุ','สถานะ','เหตุผลยกเลิก/เกินวงเงิน','ผู้บันทึก'],
+    ...Wn.map(e=>[e.id,e.date,e.dept,e.name,e.amount,e.item||'',e.note||'',st(e),e.reason||'',e.by||''])],[16,11,22,24,11,36,24,9,36,24]),'รายการ Want');
+  XLSX.writeFile(wb,'งบอบรม_'+D.fy+(filtered?'_ตามตัวกรอง':'_ฉบับเต็ม')+'_'+stamp()+'.xlsx');
+}
+
+/* ===================== ตั้งค่า (admin) ===================== */
+let STAB='users',AUD=[];
+function pSet(){
+  const tabs=[['general','ทั่วไป & ความปลอดภัย'],['users','ผู้ใช้ (Gmail)'],['groups','กลุ่มงาน (Needs)'],['want','หน่วยงาน & วงเงิน Want'],['audit','ประวัติการแก้ไข']];
+  const S=D.settings||{};
+  let h='<div class="row" style="margin-bottom:12px"><div class="seg" style="flex-wrap:wrap">'+tabs.map(([k,v])=>'<button class="'+(STAB===k?'on':'')+'" onclick="STAB=\''+k+'\';pSet()">'+v+'</button>').join('')+'</div></div>';
+  if(STAB==='general')h+='<div class="card"><h3>⚙️ ข้อมูลทั่วไป</h3><div class="grid"><div><label>ปีงบประมาณ</label><input type="number" id="gfy" value="'+S.FY+'"></div></div>'+
+    '<h3 style="margin-top:18px">🔐 นโยบายความปลอดภัย</h3><div class="grid"><div><label>จำเครื่อง (วัน)</label><input type="number" id="gd" min="1" max="90" value="'+S.DEVICE_DAYS+'"></div><div><label>ขอ PIN ใหม่ทุก (ชั่วโมง)</label><input type="number" id="gh" min="1" max="24" value="'+S.PIN_HOURS+'"></div><div><label>PIN ผิดได้สูงสุด (ครั้ง)</label><input type="number" id="gm" min="3" max="10" value="'+S.PIN_MAX+'"></div></div>'+
+    '<div class="hint" style="margin-top:6px">ค่าใหม่มีผลกับการเข้าสู่ระบบครั้งถัดไป</div><div class="row" style="margin-top:14px"><button class="btn" onclick="saveGen()">💾 บันทึก</button><button class="btn d" onclick="forceAll()">บังคับออกจากระบบทุกเครื่อง</button></div><div id="gmsg"></div></div>';
+  if(STAB==='users')h+='<div class="card scroll"><h3>👥 ผู้มีสิทธิ์เข้าระบบ</h3><table><thead><tr><th>อีเมล</th><th>ชื่อ</th><th>บทบาท</th><th>ใช้งาน</th><th>PIN</th><th></th></tr></thead><tbody>'+
+    D.users.map(u=>{const e=q(u.email),me=u.email===W.email;return '<tr><td><input value="'+esc(u.email)+'" onchange="setUser('+e+',\'email\',this.value)"'+(me?' disabled':'')+'></td><td><input value="'+esc(u.name)+'" onchange="setUser('+e+',\'name\',this.value)"></td><td><select style="width:auto" onchange="setUser('+e+',\'role\',this.value)">'+opt(['admin','hr'],u.role)+'</select></td><td><input type="checkbox" style="width:auto"'+(u.active?' checked':'')+(me?' disabled':'')+' onchange="setUser('+e+',\'active\',this.checked)"></td><td>'+(u.hasPin?'✔︎':'<span class="hint">ยังไม่ตั้ง</span>')+'</td><td style="white-space:nowrap">'+(me?'<span class="hint">(คุณ)</span>':'<button class="btn s" onclick="resetPin('+e+')">รีเซ็ต PIN</button> <button class="btn d" onclick="delUser('+e+')">ลบ</button>')+'</td></tr>'}).join('')+
+    '</tbody></table><div class="grid" style="margin-top:8px"><div><label>เพิ่มอีเมล</label><input id="ue" placeholder="name@gmail.com"></div><div><label>ชื่อ</label><input id="un"></div><div><label>บทบาท</label><select id="ur"><option>hr</option><option>admin</option></select></div></div><button class="btn s" style="margin-top:10px" onclick="addUser()">+ เพิ่มผู้ใช้</button><div id="um"></div>'+
+    '<div class="hint" style="margin-top:8px">รีเซ็ต PIN = ลบ PIN และยกเลิกเครื่องที่จำไว้ทั้งหมดของผู้ใช้นั้น → ต้องยืนยัน OTP และตั้ง PIN ใหม่</div></div>';
+  if(STAB==='groups')h+='<div class="card scroll"><h3>🏷️ กลุ่มงาน (Training Needs)</h3><div class="hint">แก้ชื่อแล้วกด Enter/ออกจากช่อง — แผนและรายการที่อ้างกลุ่มเดิมจะเปลี่ยนตามอัตโนมัติ · หลักสูตรในแผนแก้ได้ที่หน้า “แผนอบรมตามนโยบาย”</div><table><thead><tr><th>ชื่อกลุ่มงาน</th><th class="n">หลักสูตร</th><th class="n">งบแผน</th><th></th></tr></thead><tbody>'+
+    D.groups.map(g=>{const n=D.plan.filter(p=>p.group===g);return '<tr><td><input value="'+esc(g)+'" onchange="renGroup('+q(g)+',this.value)"></td><td class="n">'+n.length+'</td><td class="n">'+fmt(n.reduce((s,p)=>s+p.cost,0))+'</td><td><button class="btn d" onclick="delGroup('+q(g)+')">ลบ</button></td></tr>'}).join('')+
+    '</tbody></table><div class="row" style="margin-top:10px"><input id="gn" placeholder="ชื่อกลุ่มงานใหม่" style="max-width:320px"><button class="btn s" onclick="addGroup()">+ เพิ่มกลุ่มงาน</button></div><div id="grm"></div></div>';
+  if(STAB==='want'){const ur=wantRows();h+='<div class="card scroll"><h3>🎯 หน่วยงาน & วงเงิน Training Want</h3><table><thead><tr><th>หน่วยงาน</th><th class="n">วงเงิน</th><th class="n">ใช้ไป</th><th></th></tr></thead><tbody>'+
+    ur.map(b=>'<tr><td><input value="'+esc(b.dept)+'" onchange="renDept('+q(b.dept)+',this.value)"></td><td class="n"><input type="number" value="'+b.budget+'" style="width:120px;text-align:right" onchange="setBudget('+q(b.dept)+',this.value)"></td><td class="n">'+fmt(b.used)+'</td><td><button class="btn d" onclick="delDept('+q(b.dept)+')">ลบ</button></td></tr>').join('')+
+    '<tr class="grp"><td>รวม</td><td class="n">'+fmt(ur.reduce((s,b)=>s+b.budget,0))+'</td><td class="n">'+fmt(ur.reduce((s,r)=>s+r.used,0))+'</td><td></td></tr></tbody></table><div class="grid" style="margin-top:8px"><div><label>หน่วยงานใหม่</label><input id="dn"></div><div><label>วงเงิน</label><input id="db" type="number"></div></div><button class="btn s" style="margin-top:10px" onclick="addDept()">+ เพิ่มหน่วยงาน</button><div id="dm"></div></div>'}
+  if(STAB==='audit'){h+='<div class="card scroll"><h3>🧾 ประวัติการแก้ไข (500 รายการล่าสุด)</h3><table><thead><tr><th>เวลา</th><th>ผู้ใช้</th><th>การกระทำ</th><th>รายละเอียด</th></tr></thead><tbody id="aud"><tr><td colspan="4" class="hint">กำลังโหลด…</td></tr></tbody></table><div class="hint" style="margin-top:6px">เก็บในชีต AuditLog (ซ่อนไว้) — แก้ไข/ลบจากหน้าเว็บไม่ได้</div></div>';
+    api('getAudit',[TOKEN]).then(a=>{if($('aud'))$('aud').innerHTML=a.map(x=>'<tr><td style="white-space:nowrap">'+esc(x.ts)+'</td><td>'+esc(x.email)+'</td><td>'+esc(x.action)+'</td><td style="word-break:break-all">'+esc(x.detail)+'</td></tr>').join('')||'<tr><td colspan="4" class="hint">ยังไม่มีประวัติ</td></tr>'}).catch(x=>toast(x.message))}
+  $('page').innerHTML=h;
+}
+const reSet=m=>()=>{pSet();if(m)toast(m);loadDash()};
+const setErr=id=>x=>{pSet();msgEl(id,x.message)};
+function saveGen(){api('saveSettings',[TOKEN,{FY:$('gfy').value,DEVICE_DAYS:$('gd').value,PIN_HOURS:$('gh').value,PIN_MAX:$('gm').value}]).then(()=>{render();toast('บันทึกการตั้งค่าแล้ว');loadDash()}).catch(x=>msgEl('gmsg',x.message))}
+function forceAll(){modal('<h3>บังคับออกจากระบบทุกเครื่อง?</h3><div class="hint">ทุกคน (รวมถึงคุณ) ต้องยืนยัน OTP ใหม่</div><div class="row" style="margin-top:12px"><button class="btn" style="background:var(--er)" onclick="api(\'forceLogoutAll\',[TOKEN]).then(()=>{closeAuth();setToken(\'\');W={state:\'none\'};D=null;go(\'dash\');toast(\'ออกจากระบบทุกเครื่องแล้ว\')})">ยืนยัน</button><button class="btn gh" onclick="closeAuth()">ยกเลิก</button></div>')}
+function setUser(e,f,v){api('updateUser',[TOKEN,e,f,v]).then(reSet('บันทึกแล้ว')).catch(setErr('um'))}
+function addUser(){api('addUser',[TOKEN,$('ue').value,$('un').value,$('ur').value]).then(reSet('เพิ่มผู้ใช้แล้ว')).catch(x=>msgEl('um',x.message))}
+function delUser(e){modal('<h3>ลบผู้ใช้ '+esc(e)+'?</h3><div class="row" style="margin-top:12px"><button class="btn" style="background:var(--er)" onclick="api(\'deleteUser\',[TOKEN,'+q(e)+']).then(()=>{closeAuth();pSet();toast(\'ลบแล้ว\')}).catch(x=>toast(x.message))">ลบ</button><button class="btn gh" onclick="closeAuth()">ไม่ลบ</button></div>')}
+function resetPin(e){api('resetPin',[TOKEN,e]).then(reSet('รีเซ็ต PIN ของ '+e+' แล้ว')).catch(x=>toast(x.message))}
+function renGroup(o,n){if(n.trim()===o)return;api('renameGroup',[TOKEN,o,n]).then(reSet('เปลี่ยนชื่อแล้ว')).catch(setErr('grm'))}
+function addGroup(){api('addGroup',[TOKEN,$('gn').value]).then(reSet('เพิ่มกลุ่มงานแล้ว')).catch(x=>msgEl('grm',x.message))}
+function delGroup(g){api('deleteGroup',[TOKEN,g]).then(reSet('ลบกลุ่มงานแล้ว')).catch(x=>msgEl('grm',x.message))}
+function renDept(o,n){if(n.trim()===o)return;api('renameDept',[TOKEN,o,n]).then(reSet('เปลี่ยนชื่อแล้ว')).catch(setErr('dm'))}
+function setBudget(d,v){api('updateBudget',[TOKEN,d,v]).then(reSet('บันทึกวงเงินแล้ว')).catch(setErr('dm'))}
+function addDept(){api('addDept',[TOKEN,$('dn').value,$('db').value]).then(reSet('เพิ่มหน่วยงานแล้ว')).catch(x=>msgEl('dm',x.message))}
+function delDept(d){api('deleteDept',[TOKEN,d]).then(reSet('ลบหน่วยงานแล้ว')).catch(x=>msgEl('dm',x.message))}
+
+/* ===================== START ===================== */
+render();loadDash();
+if(TOKEN){callServer('whoami',[TOKEN]).then(w=>{W=w;
+  if(w.state==='ok')api('loadAll',[TOKEN]).then(d=>{D=d;syncW();render()}).catch(()=>{});
+  else if(w.state==='none')setToken('');
+  render()}).catch(()=>{})}
+</script>
+</body>
+</html>

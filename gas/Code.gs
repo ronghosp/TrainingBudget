@@ -5,7 +5,7 @@
  * Login: Gmail + OTP ทางอีเมล → จำเครื่อง 30 วัน → PIN 6 หลัก ทุก 8 ชั่วโมง
  * วิธีติดตั้ง: ดู README.md
  */
-const VERSION = '2.2.0';
+const VERSION = '2.2.1';   // 2.2.1: ส่ง log OTP เข้า OTP Monitor
 const TZ = 'Asia/Bangkok';
 
 /* ======================= SCHEMA ======================= */
@@ -169,7 +169,7 @@ function requestOtp(email){
   const code = String(Math.floor(100000 + Math.random()*900000));
   c.put('otp_'+email, JSON.stringify({h:sha_(code+email), tries:0}), 600);
   c.put('otpwait_'+email, '1', 60);
-  MailApp.sendEmail({to:email, subject:'รหัส OTP ระบบงบอบรม รพ.ร้องกวาง: '+code,
+  otpSendEmail_({to:email, subject:'รหัส OTP ระบบงบอบรม รพ.ร้องกวาง: '+code,
     htmlBody:'<div style="font-family:Sarabun,Tahoma,sans-serif;font-size:16px">รหัส OTP สำหรับเข้าสู่ระบบงบอบรม โรงพยาบาลร้องกวาง<br><br><b style="font-size:28px;letter-spacing:6px">'+code+'</b><br><br>รหัสมีอายุ 10 นาที — หากคุณไม่ได้ขอรหัสนี้ ไม่ต้องดำเนินการใด ๆ</div>'});
   return {ok:true};
 }
@@ -533,4 +533,34 @@ function saveSettings(token, s){
 function forceLogoutAll(token){
   const u = auth_(token,['admin']);
   return lock_(()=>{ const sh=sh_('Devices'); if (sh.getLastRow()>1) sh.deleteRows(2, sh.getLastRow()-1); audit_(u.email,'บังคับออกจากระบบทุกเครื่อง',''); return {ok:true}; });
+}
+
+/* ===== OTP Monitor v1 — บันทึกการส่ง OTP ลงชีต "OTP Monitor" (ชีตเปิดได้เฉพาะเจ้าของ) =====
+ * ใช้ otpSendEmail_(...) แทน MailApp.sendEmail(...) เฉพาะจุดที่ส่งรหัส OTP (อาร์กิวเมนต์เหมือนกันทุกอย่าง)
+ * ถ้าบันทึก log ไม่สำเร็จ OTP ยังส่งตามปกติ · หลังวางโค้ดครั้งแรก ให้รัน otpMonitorTest 1 ครั้งเพื่อกดอนุญาตสิทธิ์ */
+const OTP_MON = { sheetId: '1gNdu-DP1LwM6Kui4dQOPzCvQBOvHOSagKPGkVmsxLZw', app: 'TrainingBudget' };
+function otpSendEmail_(a, b, c, d) {
+  const to = (a && typeof a === 'object') ? a.to : a;
+  try {
+    if (d !== undefined) MailApp.sendEmail(a, b, c, d);
+    else if (b !== undefined) MailApp.sendEmail(a, b, c);
+    else MailApp.sendEmail(a);
+  } catch (e) { otpLog_(to, false); throw e; }
+  otpLog_(to, true);
+}
+function otpLog_(to, ok) {
+  try {
+    const s = String(to || ''), i = s.indexOf('@');
+    const masked = i < 1 ? '***' : s.slice(0, 1) + '***' + s.slice(i);
+    let remaining = '', sender = '';
+    try { remaining = MailApp.getRemainingDailyQuota(); } catch (e) {}
+    try { sender = Session.getEffectiveUser().getEmail(); } catch (e) {}
+    SpreadsheetApp.openById(OTP_MON.sheetId).getSheetByName('Log')
+      .appendRow([new Date(), OTP_MON.app, sender, masked, ok ? 'OK' : 'FAIL', remaining]);
+  } catch (e) { console.warn('OTP Monitor: บันทึก log ไม่สำเร็จ ' + e); }
+}
+/** รันจาก editor 1 ครั้ง: ขอสิทธิ์และตรวจว่าเข้าชีต OTP Monitor ได้ (ไม่เขียนข้อมูล) */
+function otpMonitorTest() {
+  const name = SpreadsheetApp.openById(OTP_MON.sheetId).getName();
+  Logger.log('เข้าชีต ' + name + ' ได้ · บัญชี ' + Session.getEffectiveUser().getEmail() + ' · โควตาเหลือ ' + MailApp.getRemainingDailyQuota());
 }

@@ -5,7 +5,7 @@
  * Login: Gmail + OTP ทางอีเมล → จำเครื่อง 30 วัน → PIN 6 หลัก ทุก 8 ชั่วโมง
  * วิธีติดตั้ง: ดู README.md
  */
-const VERSION = '2.2.1';   // 2.2.1: ส่ง log OTP เข้า OTP Monitor
+const VERSION = '2.2.2';   // 2.2.2: ส่งเมลในชื่อ noreply@pscloudlab.com · 2.2.1: ส่ง log OTP เข้า OTP Monitor
 const TZ = 'Asia/Bangkok';
 
 /* ======================= SCHEMA ======================= */
@@ -542,9 +542,9 @@ const OTP_MON = { sheetId: '1gNdu-DP1LwM6Kui4dQOPzCvQBOvHOSagKPGkVmsxLZw', app: 
 function otpSendEmail_(a, b, c, d) {
   const to = (a && typeof a === 'object') ? a.to : a;
   try {
-    if (d !== undefined) MailApp.sendEmail(a, b, c, d);
-    else if (b !== undefined) MailApp.sendEmail(a, b, c);
-    else MailApp.sendEmail(a);
+    if (d !== undefined) sendMail_(a, b, c, d);
+    else if (b !== undefined) sendMail_(a, b, c);
+    else sendMail_(a);
   } catch (e) { otpLog_(to, false); throw e; }
   otpLog_(to, true);
 }
@@ -563,4 +563,35 @@ function otpLog_(to, ok) {
 function otpMonitorTest() {
   const name = SpreadsheetApp.openById(OTP_MON.sheetId).getName();
   Logger.log('เข้าชีต ' + name + ' ได้ · บัญชี ' + Session.getEffectiveUser().getEmail() + ' · โควตาเหลือ ' + MailApp.getRemainingDailyQuota());
+}
+
+/* ===== ส่งเมลในชื่อ noreply@pscloudlab.com (18 ธ.ค. 2569) =====
+ * ใช้ sendMail_(...) แทน MailApp.sendEmail(...) (อาร์กิวเมนต์เหมือนกันทุกแบบ)
+ * ส่งผ่าน GmailApp ในชื่อ noreply ถ้าบัญชีที่รันสคริปต์ตั้ง "Send mail as" ไว้แล้ว ไม่งั้นส่งจากบัญชีเดิมตามปกติ */
+const MAIL_FROM = 'noreply@pscloudlab.com';
+const MAIL_FROM_NAME = 'รพ.ร้องกวาง (ไม่ต้องตอบกลับ)';
+function sendMail_(a, b, c, d) {
+  let to, subject, body, opt = {};
+  if (a && typeof a === 'object') {
+    to = a.to; subject = a.subject || ''; body = a.body || '';
+    ['cc', 'bcc', 'htmlBody', 'attachments', 'inlineImages', 'replyTo'].forEach(k => { if (a[k] !== undefined) opt[k] = a[k]; });
+    if (!body && a.htmlBody) body = String(a.htmlBody).replace(/<br\s*\/?>|<\/(p|div|li|tr)>/gi, '\n').replace(/<[^>]+>/g, ' ').replace(/[ \t]+/g, ' ').trim();
+  } else {
+    to = a; subject = b || ''; body = c || '';
+    Object.keys(d || {}).forEach(k => { opt[k] = d[k]; });
+  }
+  delete opt.noReply; delete opt.from;
+  opt.name = MAIL_FROM_NAME;
+  let aliases = [];
+  try { aliases = GmailApp.getAliases(); } catch (e) { console.warn('อ่าน alias ไม่ได้ ' + e); }
+  if (aliases.indexOf(MAIL_FROM) >= 0) opt.from = MAIL_FROM;
+  else console.warn('บัญชีนี้ยังไม่มี Send mail as ' + MAIL_FROM + ' — ส่งจากบัญชีเดิม');
+  GmailApp.sendEmail(to, subject, body, opt);
+}
+/** รันจาก editor 1 ครั้งหลังวางโค้ด: กดอนุญาตสิทธิ์ Gmail แล้วส่งเมลทดสอบถึงเจ้าของสคริปต์ */
+function noreplyTest() {
+  const me = Session.getEffectiveUser().getEmail();
+  const ok = GmailApp.getAliases().indexOf(MAIL_FROM) >= 0;
+  sendMail_(me, 'ทดสอบเมล noreply · TrainingBudget', 'ถ้าเมลนี้แสดงผู้ส่งเป็น ' + MAIL_FROM + ' แปลว่า TrainingBudget ส่งเมลในชื่อใหม่ได้แล้ว');
+  Logger.log((ok ? 'ส่งในชื่อ ' + MAIL_FROM : 'ยังไม่มี Send mail as ' + MAIL_FROM + ' ส่งจากบัญชีเดิม') + ' ถึง ' + me);
 }
